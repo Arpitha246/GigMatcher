@@ -21,7 +21,12 @@ import WorkerProfile from "@/pages/worker/WorkerProfile";
 import WorkerOnboarding from "@/pages/worker/WorkerOnboarding";
 
 import CustomerLayout from "@/layouts/CustomerLayout";
-import CustomerHome from "@/pages/customer/CustomerHome";
+import CustomerDashboard from "@/pages/customer/CustomerDashboard";
+import BookService from "@/pages/customer/BookService";
+import WorkerSelection from "@/pages/customer/WorkerSelection";
+import WorkerPublicProfile from "@/pages/customer/WorkerPublicProfile";
+import CustomerBookings from "@/pages/customer/CustomerBookings";
+import BookingDetail from "@/pages/customer/BookingDetail";
 
 const queryClient = new QueryClient();
 
@@ -67,9 +72,12 @@ const App = () => (
                 </ProtectedRoute>
               }
             >
-              <Route index element={<CustomerHome />} />
-              <Route path="book" element={<PlaceholderPage title="Book Service" />} />
-              <Route path="bookings" element={<PlaceholderPage title="My Bookings" />} />
+              <Route index element={<CustomerDashboard />} />
+              <Route path="book" element={<BookService />} />
+              <Route path="worker-selection" element={<WorkerSelection />} />
+              <Route path="worker/:id" element={<WorkerPublicProfile />} />
+              <Route path="bookings" element={<CustomerBookings />} />
+              <Route path="booking/:id" element={<BookingDetail />} />
               <Route path="profile" element={<PlaceholderPage title="Profile" />} />
             </Route>
 
