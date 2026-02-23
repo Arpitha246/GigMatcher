@@ -10,6 +10,7 @@ import LoadingButton from "@/components/LoadingButton";
 import {
   Star, Phone, MessageCircle, MapPin, Navigation, ChevronLeft,
 } from "lucide-react";
+import PaymentInfoCard from "@/components/PaymentInfoCard";
 import { toast } from "@/hooks/use-toast";
 
 export default function BookingDetail() {
@@ -122,22 +123,12 @@ export default function BookingDetail() {
       )}
 
       {/* Payment */}
-      <div className="rounded-xl border border-border bg-card p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">Payment</h4>
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-2xl font-bold text-foreground">₹{booking.payment}</p>
-            <p className="text-xs text-muted-foreground">{booking.paymentMethod}</p>
-          </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            booking.paymentStatus === "paid" ? "bg-accent/10 text-accent"
-            : booking.paymentStatus === "refunded" ? "bg-destructive/10 text-destructive"
-            : "bg-secondary/10 text-secondary"
-          }`}>
-            {booking.paymentStatus}
-          </span>
-        </div>
-      </div>
+      <PaymentInfoCard
+        bookingId={booking.id}
+        serviceCharge={booking.payment}
+        paymentMethod={booking.paymentMethod}
+        paymentStatus={booking.paymentStatus === "refunded" ? "failed" : booking.paymentStatus}
+      />
 
       {/* Cancel (pending) */}
       {booking.status === "pending" && (
