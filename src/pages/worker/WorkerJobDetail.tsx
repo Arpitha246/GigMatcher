@@ -1,6 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useJobDetail, useUpdateJobStatus, type Job } from "@/hooks/useWorkerApi";
+import { useJobDetail, type Job } from "@/hooks/useWorkerApi";
+import { useJobStatusPolling, useJobStatusMutation } from "@/hooks/useJobLifecycle";
+import { type JobStatus } from "@/lib/jobStateMachine";
+import { StatusChip } from "@/components/StatusComponents";
+import LiveLocationMap from "@/components/LiveLocationMap";
+import CountdownRing from "@/components/CountdownRing";
+import WorkerJobCompletion from "@/components/WorkerJobCompletion";
 import { Skeleton } from "@/components/ui/skeleton";
 import LoadingButton from "@/components/LoadingButton";
 import {
@@ -12,22 +18,42 @@ export default function WorkerJobDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: job, isLoading } = useJobDetail(id || "");
-  const updateStatus = useUpdateJobStatus();
-  const [countdown, setCountdown] = useState(60);
-  const [localStatus, setLocalStatus] = useState<Job["status"] | null>(null);
+  const statusMutation = useJobStatusMutation();
 
-  const status = localStatus || job?.status;
+  // Map legacy job status to JobStatus
+  const initialStatus: JobStatus = job?.status === "active" ? "accepted" : (job?.status as JobStatus) || "pending";
+  const { data: polledStatus } = useJobStatusPolling(id || "", initialStatus);
+  const [localStatus, setLocalStatus] = useState<JobStatus | null>(null);
 
+  const status: JobStatus = localStatus || polledStatus || initialStatus;
+
+  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
+
+  // Reset local status when polled status changes
   useEffect(() => {
-    if (status !== "pending") return;
-    const t = setInterval(() => setCountdown((c) => (c <= 1 ? 0 : c - 1)), 1000);
-    return () => clearInterval(t);
-  }, [status]);
+    if (polledStatus && !localStatus) {
+      // sync only if we haven't locally overridden
+    }
+  }, [polledStatus, localStatus]);
 
-  const handleStatusUpdate = async (newStatus: Job["status"], label: string) => {
-    await updateStatus.mutateAsync({ id: id!, status: newStatus });
+  const handleStatusUpdate = async (newStatus: JobStatus) => {
+    await statusMutation.mutateAsync({ jobId: id!, status: newStatus });
     setLocalStatus(newStatus);
-    toast({ title: label });
+    if (newStatus === "completed") {
+      navigate(`/rate/${id}`, { replace: true });
+    }
+  };
+
+  const handleCountdownComplete = useCallback(() => {
+    toast({ title: "Job reassigned", description: "Response time expired" });
+    navigate("/worker/jobs", { replace: true });
+  }, [navigate]);
+
+  const handleDecline = async () => {
+    setShowDeclineConfirm(false);
+    await statusMutation.mutateAsync({ jobId: id!, status: "declined" });
+    setLocalStatus("declined");
+    navigate("/worker/jobs", { replace: true });
   };
 
   if (isLoading) {
@@ -50,6 +76,7 @@ export default function WorkerJobDetail() {
   }
 
   const workerTools = ["Wire Cutter", "Multimeter", "Screwdriver Set", "Pipe Wrench"];
+  const isLiveTracking = status === "en_route" || status === "in_progress";
 
   return (
     <div className="px-4 py-5 space-y-5 animate-fade-in pb-32">
@@ -60,6 +87,12 @@ export default function WorkerJobDetail() {
       >
         <ChevronLeft className="h-4 w-4" /> Back
       </button>
+
+      {/* Status */}
+      <div className="flex items-center justify-between">
+        <h3 className="text-base font-bold text-foreground">Job Details</h3>
+        <StatusChip status={status} />
+      </div>
 
       {/* Customer Card */}
       <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
@@ -90,19 +123,24 @@ export default function WorkerJobDetail() {
         </div>
       </div>
 
-      {/* Map */}
-      <div className="space-y-2">
-        <h4 className="text-sm font-bold text-foreground">Location</h4>
-        <div className="relative h-36 rounded-xl bg-muted border border-border flex items-center justify-center">
-          <MapPin className="h-8 w-8 text-primary" />
-          <span className="absolute bottom-2 left-3 bg-card rounded-lg px-3 py-1 text-xs font-medium text-foreground shadow-sm border border-border">
-            📍 {job.address}
-          </span>
+      {/* Live Location Map (en_route / in_progress) */}
+      {isLiveTracking ? (
+        <LiveLocationMap jobId={id!} isTracking={true} address={job.address} />
+      ) : (
+        /* Static Map */
+        <div className="space-y-2">
+          <h4 className="text-sm font-bold text-foreground">Location</h4>
+          <div className="relative h-36 rounded-xl bg-muted border border-border flex items-center justify-center">
+            <MapPin className="h-8 w-8 text-primary" />
+            <span className="absolute bottom-2 left-3 bg-card rounded-lg px-3 py-1 text-xs font-medium text-foreground shadow-sm border border-border">
+              📍 {job.address}
+            </span>
+          </div>
+          <button className="touch-target w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm font-semibold text-primary transition-default hover:bg-primary/5">
+            <Navigation className="h-4 w-4" /> Get Directions
+          </button>
         </div>
-        <button className="touch-target w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm font-semibold text-primary transition-default hover:bg-primary/5">
-          <Navigation className="h-4 w-4" /> Get Directions
-        </button>
-      </div>
+      )}
 
       {/* Payment */}
       <div className="rounded-xl border border-border bg-card p-4 text-center">
@@ -117,10 +155,7 @@ export default function WorkerJobDetail() {
           {job.toolsRequired.map((tool) => {
             const hasTool = workerTools.includes(tool);
             return (
-              <div
-                key={tool}
-                className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5"
-              >
+              <div key={tool} className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5">
                 <div className={`h-5 w-5 rounded-full flex items-center justify-center ${
                   hasTool ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
                 }`}>
@@ -137,52 +172,49 @@ export default function WorkerJobDetail() {
       <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-card border-t border-border px-4 py-3 space-y-2 z-20">
         {status === "pending" && (
           <>
-            <div className="text-center text-xs text-muted-foreground mb-1">
-              Respond within <span className="font-bold text-secondary">{countdown}s</span>
+            <div className="flex items-center justify-center gap-3 mb-1">
+              <CountdownRing seconds={60} onComplete={handleCountdownComplete} />
             </div>
             <div className="flex gap-3">
               <LoadingButton
                 variant="outline"
                 className="flex-1 !border-destructive !text-destructive"
-                loading={updateStatus.isPending}
-                onClick={() => handleStatusUpdate("completed", "Job declined")}
+                loading={statusMutation.isPending}
+                onClick={() => setShowDeclineConfirm(true)}
               >
                 Decline
               </LoadingButton>
               <LoadingButton
                 className="flex-1 !bg-accent"
-                loading={updateStatus.isPending}
-                onClick={() => handleStatusUpdate("active", "Job accepted! 🎉")}
+                loading={statusMutation.isPending}
+                onClick={() => handleStatusUpdate("accepted")}
               >
                 Accept Job
               </LoadingButton>
             </div>
           </>
         )}
-        {status === "active" && (
+        {status === "accepted" && (
           <LoadingButton
-            loading={updateStatus.isPending}
-            onClick={() => handleStatusUpdate("en_route", "Marked as en route")}
+            loading={statusMutation.isPending}
+            onClick={() => handleStatusUpdate("en_route")}
           >
             Mark En Route
           </LoadingButton>
         )}
         {status === "en_route" && (
           <LoadingButton
-            loading={updateStatus.isPending}
-            onClick={() => handleStatusUpdate("in_progress", "Job started!")}
+            loading={statusMutation.isPending}
+            onClick={() => handleStatusUpdate("in_progress")}
           >
             Job Started
           </LoadingButton>
         )}
         {status === "in_progress" && (
-          <LoadingButton
-            loading={updateStatus.isPending}
-            className="!bg-accent"
-            onClick={() => handleStatusUpdate("completed", "Job completed! 🎉")}
-          >
-            Complete Job
-          </LoadingButton>
+          <WorkerJobCompletion
+            loading={statusMutation.isPending}
+            onComplete={() => handleStatusUpdate("completed")}
+          />
         )}
 
         <button
@@ -192,6 +224,33 @@ export default function WorkerJobDetail() {
           <MessageCircle className="h-4 w-4" /> Chat with Customer
         </button>
       </div>
+
+      {/* Decline Confirmation */}
+      {showDeclineConfirm && (
+        <>
+          <div className="fixed inset-0 z-40 bg-foreground/30 animate-fade-in" onClick={() => setShowDeclineConfirm(false)} />
+          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[430px] bg-card rounded-t-2xl border-t border-border p-5 animate-slide-up">
+            <h3 className="text-base font-bold text-foreground mb-2">Decline Job?</h3>
+            <p className="text-sm text-muted-foreground mb-4">This job will be reassigned to another worker. Declining too many jobs may affect your rating.</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeclineConfirm(false)}
+                className="flex-1 touch-target rounded-lg border border-border py-3 text-sm font-semibold text-foreground transition-default hover:bg-muted"
+              >
+                Keep
+              </button>
+              <LoadingButton
+                variant="primary"
+                className="flex-1 !bg-destructive"
+                loading={statusMutation.isPending}
+                onClick={handleDecline}
+              >
+                Decline
+              </LoadingButton>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
