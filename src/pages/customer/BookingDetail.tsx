@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useBookingDetail, useCancelBooking, useSubmitReview } from "@/hooks/useCustomerApi";
+import { StatusTimeline } from "@/components/StatusComponents";
+import LiveLocationMap from "@/components/LiveLocationMap";
+import { type JobStatus } from "@/lib/jobStateMachine";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import LoadingButton from "@/components/LoadingButton";
 import {
-  Star, Phone, MessageCircle, MapPin, Navigation, ChevronLeft, Check,
+  Star, Phone, MessageCircle, MapPin, Navigation, ChevronLeft,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-
-const TIMELINE_STEPS = ["Booked", "Accepted", "En Route", "In Progress", "Completed"];
-const STATUS_TO_STEP: Record<string, number> = {
-  pending: 0, accepted: 1, en_route: 2, in_progress: 3, completed: 4, cancelled: -1,
-};
 
 export default function BookingDetail() {
   const { id } = useParams<{ id: string }>();
@@ -40,8 +38,7 @@ export default function BookingDetail() {
     return <div className="px-4 py-10 text-center"><p className="text-muted-foreground">Booking not found</p></div>;
   }
 
-  const currentStep = STATUS_TO_STEP[booking.status] ?? 0;
-  const isActive = ["accepted", "en_route", "in_progress"].includes(booking.status);
+  const isLiveTracking = ["accepted", "en_route", "in_progress"].includes(booking.status);
 
   const handleCancel = async () => {
     await cancelBooking.mutateAsync(booking.id);
@@ -63,33 +60,8 @@ export default function BookingDetail() {
         <ChevronLeft className="h-4 w-4" /> Back
       </button>
 
-      {/* Status Timeline */}
-      <div className="rounded-xl border border-border bg-card p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3">Status</h3>
-        <div className="flex items-start justify-between">
-          {TIMELINE_STEPS.map((step, i) => {
-            const done = i <= currentStep && booking.status !== "cancelled";
-            const active = i === currentStep && booking.status !== "cancelled";
-            return (
-              <div key={step} className="flex flex-col items-center flex-1">
-                <div className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                  done ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
-                } ${active ? "ring-2 ring-accent ring-offset-2 ring-offset-card" : ""}`}>
-                  {done ? <Check className="h-3 w-3" /> : i + 1}
-                </div>
-                <span className={`text-[10px] mt-1.5 text-center leading-tight ${
-                  done ? "font-semibold text-foreground" : "text-muted-foreground"
-                }`}>
-                  {step}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        {booking.status === "cancelled" && (
-          <p className="text-xs text-destructive font-semibold mt-3 text-center">This booking was cancelled</p>
-        )}
-      </div>
+      {/* Status Timeline (using shared component) */}
+      <StatusTimeline status={booking.status as JobStatus} />
 
       {/* Worker Info */}
       <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4">
@@ -107,7 +79,10 @@ export default function BookingDetail() {
           <button className="touch-target h-11 w-11 rounded-full bg-primary/10 flex items-center justify-center transition-default hover:bg-primary/20">
             <Phone className="h-5 w-5 text-primary" />
           </button>
-          <button className="touch-target h-11 w-11 rounded-full bg-primary/10 flex items-center justify-center transition-default hover:bg-primary/20">
+          <button
+            onClick={() => navigate(`/messages/${id}`)}
+            className="touch-target h-11 w-11 rounded-full bg-primary/10 flex items-center justify-center transition-default hover:bg-primary/20"
+          >
             <MessageCircle className="h-5 w-5 text-primary" />
           </button>
         </div>
@@ -129,18 +104,22 @@ export default function BookingDetail() {
         </div>
       </div>
 
-      {/* Map */}
-      <div className="space-y-2">
-        <div className="relative h-36 rounded-xl bg-muted border border-border flex items-center justify-center">
-          <MapPin className="h-8 w-8 text-primary" />
-          <span className="absolute bottom-2 left-3 bg-card rounded-lg px-3 py-1 text-xs font-medium text-foreground shadow-sm border border-border">
-            📍 {booking.address}
-          </span>
+      {/* Live Location Map or Static Map */}
+      {isLiveTracking ? (
+        <LiveLocationMap jobId={id!} isTracking={true} address={booking.address} />
+      ) : (
+        <div className="space-y-2">
+          <div className="relative h-36 rounded-xl bg-muted border border-border flex items-center justify-center">
+            <MapPin className="h-8 w-8 text-primary" />
+            <span className="absolute bottom-2 left-3 bg-card rounded-lg px-3 py-1 text-xs font-medium text-foreground shadow-sm border border-border">
+              📍 {booking.address}
+            </span>
+          </div>
+          <button className="touch-target w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm font-semibold text-primary transition-default hover:bg-primary/5">
+            <Navigation className="h-4 w-4" /> Get Directions
+          </button>
         </div>
-        <button className="touch-target w-full flex items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm font-semibold text-primary transition-default hover:bg-primary/5">
-          <Navigation className="h-4 w-4" /> Get Directions
-        </button>
-      </div>
+      )}
 
       {/* Payment */}
       <div className="rounded-xl border border-border bg-card p-4">
@@ -160,16 +139,6 @@ export default function BookingDetail() {
         </div>
       </div>
 
-      {/* Live Location (active) */}
-      {isActive && booking.workerDistance && (
-        <div className="rounded-xl bg-accent/5 border border-accent/20 p-4 flex items-center gap-3">
-          <div className="h-4 w-4 rounded-full bg-accent animate-pulse" />
-          <p className="text-sm font-semibold text-foreground">
-            Worker is <span className="text-accent">{booking.workerDistance}</span> away
-          </p>
-        </div>
-      )}
-
       {/* Cancel (pending) */}
       {booking.status === "pending" && (
         <button
@@ -187,7 +156,7 @@ export default function BookingDetail() {
           <div className="flex gap-2 justify-center">
             {[1, 2, 3, 4, 5].map((s) => (
               <button key={s} onClick={() => setRating(s)} className="touch-target p-1">
-                <Star className={`h-8 w-8 transition-default ${
+                <Star className={`h-8 w-8 transition-all duration-200 ${
                   s <= rating ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground/30"
                 }`} />
               </button>
@@ -209,7 +178,7 @@ export default function BookingDetail() {
       {showCancel && (
         <>
           <div className="fixed inset-0 z-40 bg-foreground/30 animate-fade-in" onClick={() => setShowCancel(false)} />
-          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[430px] bg-card rounded-t-2xl border-t border-border p-5 animate-slide-in-bottom">
+          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[430px] bg-card rounded-t-2xl border-t border-border p-5 animate-slide-up">
             <h3 className="text-base font-bold text-foreground mb-2">Cancel Booking?</h3>
             <p className="text-sm text-muted-foreground mb-4">This will cancel your booking with {booking.workerName}. You may be charged a cancellation fee.</p>
             <div className="flex gap-3">

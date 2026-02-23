@@ -11,6 +11,8 @@ import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
 import NotFound from "@/pages/NotFound";
 import PlaceholderPage from "@/pages/PlaceholderPage";
+import MessagesScreen from "@/pages/MessagesScreen";
+import JobRatingScreen from "@/pages/JobRatingScreen";
 
 import WorkerLayout from "@/layouts/WorkerLayout";
 import WorkerDashboard from "@/pages/worker/WorkerDashboard";
@@ -80,6 +82,10 @@ const App = () => (
               <Route path="booking/:id" element={<BookingDetail />} />
               <Route path="profile" element={<PlaceholderPage title="Profile" />} />
             </Route>
+
+            {/* Shared Routes */}
+            <Route path="/messages/:id" element={<MessagesScreen />} />
+            <Route path="/rate/:jobId" element={<JobRatingScreen />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
