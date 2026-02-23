@@ -13,7 +13,12 @@ import NotFound from "@/pages/NotFound";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 
 import WorkerLayout from "@/layouts/WorkerLayout";
-import WorkerHome from "@/pages/worker/WorkerHome";
+import WorkerDashboard from "@/pages/worker/WorkerDashboard";
+import WorkerJobs from "@/pages/worker/WorkerJobs";
+import WorkerJobDetail from "@/pages/worker/WorkerJobDetail";
+import WorkerEarnings from "@/pages/worker/WorkerEarnings";
+import WorkerProfile from "@/pages/worker/WorkerProfile";
+import WorkerOnboarding from "@/pages/worker/WorkerOnboarding";
 
 import CustomerLayout from "@/layouts/CustomerLayout";
 import CustomerHome from "@/pages/customer/CustomerHome";
@@ -32,6 +37,11 @@ const App = () => (
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
+            {/* Worker Onboarding (outside layout shell) */}
+            <Route path="/worker/onboarding" element={
+              <ProtectedRoute requiredRole="worker"><WorkerOnboarding /></ProtectedRoute>
+            } />
+
             {/* Worker Routes */}
             <Route
               path="/worker"
@@ -41,10 +51,11 @@ const App = () => (
                 </ProtectedRoute>
               }
             >
-              <Route index element={<WorkerHome />} />
-              <Route path="jobs" element={<PlaceholderPage title="Jobs" />} />
-              <Route path="earnings" element={<PlaceholderPage title="Earnings" />} />
-              <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+              <Route index element={<WorkerDashboard />} />
+              <Route path="jobs" element={<WorkerJobs />} />
+              <Route path="job/:id" element={<WorkerJobDetail />} />
+              <Route path="earnings" element={<WorkerEarnings />} />
+              <Route path="profile" element={<WorkerProfile />} />
             </Route>
 
             {/* Customer Routes */}
