@@ -15,7 +15,7 @@ const NAV_ITEMS = [
 ];
 
 const DRAWER_ITEMS = [
-  { label: "Payment Methods", icon: CreditCard },
+  { label: "Payment Methods", icon: CreditCard, path: "/customer/payment-methods" },
   { label: "Addresses", icon: MapPin },
   { label: "Help & Support", icon: HelpCircle },
   { label: "App Settings", icon: Settings },
@@ -102,6 +102,7 @@ export default function CustomerLayout() {
               {DRAWER_ITEMS.map((item) => (
                 <button
                   key={item.label}
+                  onClick={() => { if (item.path) { navigate(item.path); setDrawerOpen(false); } }}
                   className="touch-target flex items-center gap-3 px-5 py-3.5 text-foreground hover:bg-muted transition-default"
                 >
                   <item.icon className="h-5 w-5 text-muted-foreground" />

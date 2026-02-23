@@ -29,6 +29,10 @@ import WorkerSelection from "@/pages/customer/WorkerSelection";
 import WorkerPublicProfile from "@/pages/customer/WorkerPublicProfile";
 import CustomerBookings from "@/pages/customer/CustomerBookings";
 import BookingDetail from "@/pages/customer/BookingDetail";
+import PaymentMethods from "@/pages/customer/PaymentMethods";
+
+import WorkerSubscription from "@/pages/worker/WorkerSubscription";
+import WorkerInvoice from "@/pages/worker/WorkerInvoice";
 
 const queryClient = new QueryClient();
 
@@ -62,6 +66,7 @@ const App = () => (
               <Route path="jobs" element={<WorkerJobs />} />
               <Route path="job/:id" element={<WorkerJobDetail />} />
               <Route path="earnings" element={<WorkerEarnings />} />
+              <Route path="subscription" element={<WorkerSubscription />} />
               <Route path="profile" element={<WorkerProfile />} />
             </Route>
 
@@ -80,8 +85,14 @@ const App = () => (
               <Route path="worker/:id" element={<WorkerPublicProfile />} />
               <Route path="bookings" element={<CustomerBookings />} />
               <Route path="booking/:id" element={<BookingDetail />} />
+              <Route path="payment-methods" element={<PaymentMethods />} />
               <Route path="profile" element={<PlaceholderPage title="Profile" />} />
             </Route>
+
+            {/* Worker Invoice (outside layout — no bottom nav) */}
+            <Route path="/worker/invoice/:id" element={
+              <ProtectedRoute requiredRole="worker"><WorkerInvoice /></ProtectedRoute>
+            } />
 
             {/* Shared Routes */}
             <Route path="/messages/:id" element={<MessagesScreen />} />
