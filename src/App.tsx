@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AddToHomeScreen from "@/components/AddToHomeScreen";
 
 import SplashPage from "@/pages/SplashPage";
 import LoginPage from "@/pages/LoginPage";
@@ -13,6 +14,11 @@ import NotFound from "@/pages/NotFound";
 import PlaceholderPage from "@/pages/PlaceholderPage";
 import MessagesScreen from "@/pages/MessagesScreen";
 import JobRatingScreen from "@/pages/JobRatingScreen";
+import NotificationsScreen from "@/pages/NotificationsScreen";
+import HelpScreen from "@/pages/HelpScreen";
+import SettingsScreen from "@/pages/SettingsScreen";
+import SharedProfile from "@/pages/SharedProfile";
+import OfflinePage from "@/pages/OfflinePage";
 
 import WorkerLayout from "@/layouts/WorkerLayout";
 import WorkerDashboard from "@/pages/worker/WorkerDashboard";
@@ -42,11 +48,13 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <AddToHomeScreen />
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<SplashPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/offline" element={<OfflinePage />} />
 
             {/* Worker Onboarding (outside layout shell) */}
             <Route path="/worker/onboarding" element={
@@ -86,7 +94,7 @@ const App = () => (
               <Route path="bookings" element={<CustomerBookings />} />
               <Route path="booking/:id" element={<BookingDetail />} />
               <Route path="payment-methods" element={<PaymentMethods />} />
-              <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+              <Route path="profile" element={<SharedProfile />} />
             </Route>
 
             {/* Worker Invoice (outside layout — no bottom nav) */}
@@ -97,6 +105,10 @@ const App = () => (
             {/* Shared Routes */}
             <Route path="/messages/:id" element={<MessagesScreen />} />
             <Route path="/rate/:jobId" element={<JobRatingScreen />} />
+            <Route path="/notifications" element={<NotificationsScreen />} />
+            <Route path="/help" element={<HelpScreen />} />
+            <Route path="/settings" element={<SettingsScreen />} />
+            <Route path="/profile" element={<SharedProfile />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
