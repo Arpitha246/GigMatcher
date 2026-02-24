@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { useUnreadCount } from "@/hooks/useNotifications";
 import OfflineBanner from "@/components/OfflineBanner";
 import {
   Home, Search, DollarSign, User, Bell, Menu, X,
@@ -16,9 +17,9 @@ const NAV_ITEMS = [
 
 const DRAWER_ITEMS = [
   { label: "Availability Settings", icon: ToggleLeft },
-  { label: "Help & Support", icon: HelpCircle },
-  { label: "App Settings", icon: Settings },
-  { label: "Notifications", icon: Bell },
+  { label: "Help & Support", icon: HelpCircle, path: "/help" },
+  { label: "App Settings", icon: Settings, path: "/settings" },
+  { label: "Notifications", icon: Bell, path: "/notifications" },
   { label: "Feedback", icon: MessageSquare },
 ];
 
@@ -27,6 +28,7 @@ export default function WorkerLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { data: unreadCount } = useUnreadCount();
 
   const handleLogout = () => {
     logout();
@@ -46,9 +48,16 @@ export default function WorkerLayout() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <button className="relative touch-target flex items-center justify-center rounded-full p-2 transition-default hover:bg-muted">
+          <button
+            onClick={() => navigate("/notifications")}
+            className="relative touch-target flex items-center justify-center rounded-full p-2 transition-default hover:bg-muted"
+          >
             <Bell className="h-5 w-5 text-foreground" />
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-secondary" />
+            {(unreadCount ?? 0) > 0 && (
+              <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-secondary text-secondary-foreground text-[10px] font-bold flex items-center justify-center">
+                {unreadCount}
+              </span>
+            )}
           </button>
           <button
             onClick={() => setDrawerOpen(true)}
@@ -103,6 +112,7 @@ export default function WorkerLayout() {
               {DRAWER_ITEMS.map((item) => (
                 <button
                   key={item.label}
+                  onClick={() => { if (item.path) { navigate(item.path); setDrawerOpen(false); } }}
                   className="touch-target flex items-center gap-3 px-5 py-3.5 text-foreground hover:bg-muted transition-default"
                 >
                   <item.icon className="h-5 w-5 text-muted-foreground" />
