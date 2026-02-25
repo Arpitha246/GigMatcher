@@ -19,6 +19,8 @@ import HelpScreen from "@/pages/HelpScreen";
 import SettingsScreen from "@/pages/SettingsScreen";
 import SharedProfile from "@/pages/SharedProfile";
 import OfflinePage from "@/pages/OfflinePage";
+import VerifyOtpPage from "@/pages/VerifyOtpPage";
+import AddressesPage from "@/pages/AddressesPage";
 
 import WorkerLayout from "@/layouts/WorkerLayout";
 import WorkerDashboard from "@/pages/worker/WorkerDashboard";
@@ -39,6 +41,8 @@ import PaymentMethods from "@/pages/customer/PaymentMethods";
 
 import WorkerSubscription from "@/pages/worker/WorkerSubscription";
 import WorkerInvoice from "@/pages/worker/WorkerInvoice";
+import WorkerAvailabilitySettings from "@/pages/worker/WorkerAvailabilitySettings";
+import WorkerFeedback from "@/pages/worker/WorkerFeedback";
 
 const queryClient = new QueryClient();
 
@@ -54,7 +58,9 @@ const App = () => (
             <Route path="/" element={<SplashPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-otp" element={<VerifyOtpPage />} />
             <Route path="/offline" element={<OfflinePage />} />
+            <Route path="/addresses" element={<AddressesPage />} />
 
             {/* Worker Onboarding (outside layout shell) */}
             <Route path="/worker/onboarding" element={
@@ -76,6 +82,8 @@ const App = () => (
               <Route path="earnings" element={<WorkerEarnings />} />
               <Route path="subscription" element={<WorkerSubscription />} />
               <Route path="profile" element={<WorkerProfile />} />
+              <Route path="availability-settings" element={<WorkerAvailabilitySettings />} />
+              <Route path="feedback" element={<WorkerFeedback />} />
             </Route>
 
             {/* Customer Routes */}

@@ -5,7 +5,7 @@ import { useUnreadCount } from "@/hooks/useNotifications";
 import OfflineBanner from "@/components/OfflineBanner";
 import {
   Home, Search, DollarSign, User, Bell, Menu, X,
-  ToggleLeft, HelpCircle, Settings, MessageSquare, LogOut, Briefcase,
+  ToggleLeft, HelpCircle, Settings, MessageSquare, LogOut, Briefcase, MapPin,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -16,11 +16,12 @@ const NAV_ITEMS = [
 ];
 
 const DRAWER_ITEMS = [
-  { label: "Availability Settings", icon: ToggleLeft },
+  { label: "Availability Settings", icon: ToggleLeft, path: "/worker/availability-settings" },
   { label: "Help & Support", icon: HelpCircle, path: "/help" },
   { label: "App Settings", icon: Settings, path: "/settings" },
   { label: "Notifications", icon: Bell, path: "/notifications" },
-  { label: "Feedback", icon: MessageSquare },
+  { label: "Addresses", icon: MapPin, path: "/addresses" },
+  { label: "Feedback", icon: MessageSquare, path: "/worker/feedback" },
 ];
 
 export default function WorkerLayout() {

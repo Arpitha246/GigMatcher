@@ -89,8 +89,8 @@ export default function PaymentInfoCard({
       {/* Payment Bottom Sheet */}
       {showPaySheet && (
         <>
-          <div className="fixed inset-0 z-40 bg-foreground/30 animate-fade-in" onClick={() => setShowPaySheet(false)} />
-          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 w-full max-w-[430px] bg-card rounded-t-2xl border-t border-border p-5 animate-slide-up">
+          <div className="fixed inset-0 z-[9999] bg-foreground/30 animate-fade-in" onClick={() => setShowPaySheet(false)} />
+          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[430px] bg-card rounded-t-2xl border-t border-border p-5 animate-slide-up max-h-[90vh] overflow-y-auto">
             <h3 className="text-base font-bold text-foreground mb-1">Confirm Payment</h3>
             <p className="text-sm text-muted-foreground mb-4">
               Pay <span className="font-bold text-foreground">₹{total}</span> via {paymentMethod}?

@@ -18,9 +18,9 @@ export default function BottomSheet({ isOpen, onClose, title, children }: Bottom
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
-      <div className="absolute inset-0 bg-foreground/30 animate-fade-in" onClick={onClose} />
-      <div className="relative w-full max-w-[430px] rounded-t-2xl bg-card p-5 pb-8 shadow-xl animate-slide-up z-10">
+    <div className="fixed inset-0 z-[9999] flex items-end justify-center">
+      <div className="fixed inset-0 bg-foreground/30 animate-fade-in" onClick={onClose} />
+      <div className="relative w-full max-w-[430px] rounded-t-2xl bg-card p-5 pb-8 shadow-xl animate-slide-up z-10 max-h-[90vh] overflow-y-auto">
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
         {title && (
           <div className="flex items-center justify-between mb-4">

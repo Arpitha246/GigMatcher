@@ -17,7 +17,7 @@ const NAV_ITEMS = [
 
 const DRAWER_ITEMS = [
   { label: "Payment Methods", icon: CreditCard, path: "/customer/payment-methods" },
-  { label: "Addresses", icon: MapPin },
+  { label: "Addresses", icon: MapPin, path: "/addresses" },
   { label: "Help & Support", icon: HelpCircle, path: "/help" },
   { label: "App Settings", icon: Settings, path: "/settings" },
 ];
