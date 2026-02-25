@@ -21,10 +21,9 @@ export default function RegisterPage() {
   const handleRegister = async () => {
     if (!name || phone.length < 10 || !agreed) return;
     setLoading(true);
-    const result = await mockAuthService.register({ name, phone, role, language });
-    register({ name, phone, role: result.role, language });
+    await mockAuthService.sendOTP(phone);
     setLoading(false);
-    navigate(`/${result.role}`, { replace: true });
+    navigate("/verify-otp", { state: { phone, fromRegister: true, registerData: { name, phone, role, language } } });
   };
 
   return (

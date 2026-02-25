@@ -68,8 +68,7 @@ export default function SharedProfile() {
 
         {/* Role badge */}
         <div className="flex justify-center">
-          <StatusChip status={role === "worker" ? "active" : "paid"} size="md" className="capitalize" />
-          <span className="ml-2 text-sm font-semibold text-foreground capitalize">{role}</span>
+          <span className="text-sm font-semibold text-foreground capitalize">{role}</span>
         </div>
 
         {/* Name */}
